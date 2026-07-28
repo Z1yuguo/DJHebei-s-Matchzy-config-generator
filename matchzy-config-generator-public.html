@@ -1,0 +1,1748 @@
+<meta charset="utf-8">
+<title>DJHebei's Matchzy Config Generator</title>
+<style>
+  :root {
+    --bg: #f5f2ec;
+    --surface: #ffffff;
+    --surface-2: #efe9df;
+    --border: #ddd5c6;
+    --text: #1c1a16;
+    --text-dim: #756e60;
+    --accent: #c85e1f;
+    --accent-ink: #ffffff;
+    --accent-soft: #f2dfc8;
+    --good: #2f7d52;
+    --good-soft: #dcefe2;
+    --bad: #b8394a;
+    --bad-soft: #f6dde1;
+    --caster: #6a5acd;
+    --caster-soft: #e6e2f7;
+    --radius: 10px;
+    --mono: ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15130f;
+      --surface: #1e1b16;
+      --surface-2: #262119;
+      --border: #3a3226;
+      --text: #efe9e0;
+      --text-dim: #a89b85;
+      --accent: #ff8a3d;
+      --accent-ink: #1a0f04;
+      --accent-soft: #3d2513;
+      --good: #6fcf9b;
+      --good-soft: #1c3327;
+      --bad: #ed7a89;
+      --bad-soft: #3a1e23;
+      --caster: #b3a4ff;
+      --caster-soft: #2a2440;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #15130f;
+    --surface: #1e1b16;
+    --surface-2: #262119;
+    --border: #3a3226;
+    --text: #efe9e0;
+    --text-dim: #a89b85;
+    --accent: #ff8a3d;
+    --accent-ink: #1a0f04;
+    --accent-soft: #3d2513;
+    --good: #6fcf9b;
+    --good-soft: #1c3327;
+    --bad: #ed7a89;
+    --bad-soft: #3a1e23;
+    --caster: #b3a4ff;
+    --caster-soft: #2a2440;
+    color-scheme: dark;
+  }
+  :root[data-theme="light"] {
+    --bg: #f5f2ec;
+    --surface: #ffffff;
+    --surface-2: #efe9df;
+    --border: #ddd5c6;
+    --text: #1c1a16;
+    --text-dim: #756e60;
+    --accent: #c85e1f;
+    --accent-ink: #ffffff;
+    --accent-soft: #f2dfc8;
+    --good: #2f7d52;
+    --good-soft: #dcefe2;
+    --bad: #b8394a;
+    --bad-soft: #f6dde1;
+    --caster: #6a5acd;
+    --caster-soft: #e6e2f7;
+    color-scheme: light;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  ::selection { background: var(--accent-soft); }
+  button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+  .app { max-width: 1120px; margin: 0 auto; padding: 20px 20px 64px; }
+
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-mark {
+    width: 42px; height: 42px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--accent); color: var(--accent-ink);
+    border-radius: 9px;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .brand-text h1 {
+    margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.01em;
+  }
+  .brand-text p { margin: 2px 0 0; font-size: 12.5px; color: var(--text-dim); }
+
+  .tabs { display: flex; gap: 4px; background: var(--surface-2); padding: 4px; border-radius: 10px; flex-wrap: wrap; }
+  .tab-btn {
+    border: none; background: transparent; color: var(--text-dim);
+    padding: 8px 14px; border-radius: 7px; cursor: pointer; font-weight: 600;
+    font-size: 13.5px; white-space: nowrap;
+  }
+  .tab-btn.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  .tab-btn:hover:not(.active) { color: var(--text); }
+
+  .toolbar {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    margin-bottom: 22px; padding: 10px 12px; background: var(--surface-2);
+    border: 1px solid var(--border); border-radius: 9px;
+  }
+  .toolbar-hint { font-size: 12px; color: var(--text-dim); }
+  .toolbar-status { font-size: 12px; font-weight: 700; color: var(--good); }
+
+  section.tab-panel { display: none; }
+  section.tab-panel.active { display: block; }
+
+  .lede { color: var(--text-dim); font-size: 13.5px; margin: 0 0 20px; max-width: 62ch; }
+
+  h2.section-title {
+    font-size: 13px; text-transform: uppercase; letter-spacing: .06em;
+    color: var(--text-dim); font-weight: 700; margin: 0 0 12px;
+  }
+
+  /* Roster */
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .team-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px;
+  }
+  .team-card-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .team-name-input {
+    flex: 1; border: 1px solid transparent; background: transparent; font-weight: 800;
+    font-size: 15.5px; padding: 4px 6px; border-radius: 6px; min-width: 0;
+  }
+  .team-name-input:hover, .team-name-input:focus { border-color: var(--border); background: var(--surface-2); }
+  .icon-btn {
+    border: none; background: transparent; color: var(--text-dim); cursor: pointer;
+    width: 26px; height: 26px; border-radius: 6px; display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; font-size: 14px;
+  }
+  .icon-btn:hover { background: var(--bad-soft); color: var(--bad); }
+  .player-row { display: flex; gap: 6px; margin-bottom: 6px; align-items: center; }
+  .player-row input {
+    border: 1px solid var(--border); background: var(--surface-2); border-radius: 6px; padding: 6px 8px;
+    min-width: 0;
+  }
+  .player-row .steamid-input { flex: 0 0 44%; font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 12.5px; }
+  .player-row .pname-input { flex: 1; font-size: 13px; }
+  .steamid-input.warn { border-color: var(--bad); }
+  .add-player-btn, .add-team-card {
+    width: 100%; border: 1px dashed var(--border); background: transparent; color: var(--text-dim);
+    padding: 7px; border-radius: 7px; cursor: pointer; font-size: 12.5px; font-weight: 600; margin-top: 2px;
+  }
+  .add-player-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .add-team-card {
+    min-height: 64px; display: flex; align-items: center; justify-content: center; font-size: 13.5px;
+  }
+  .add-team-card:hover { border-color: var(--accent); color: var(--accent); }
+  .storage-note { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+
+  /* Casters */
+  .caster-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px; max-width: 460px; margin-bottom: 8px;
+  }
+  .caster-card .team-card-head h3 { margin: 0; font-size: 15.5px; font-weight: 800; }
+
+  /* Settings */
+  .settings-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px;
+  }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: 12.5px; font-weight: 700; color: var(--text-dim); text-transform: uppercase; letter-spacing: .04em; }
+  .field input[type="text"], .field input[type="number"], .field textarea {
+    border: 1px solid var(--border); background: var(--surface-2); border-radius: 7px; padding: 8px 10px;
+  }
+  .field textarea { font-family: var(--mono); font-size: 12.5px; resize: vertical; min-height: 92px; }
+  .checkline { display: flex; align-items: center; gap: 8px; padding-top: 4px; }
+  .checkline input { width: 16px; height: 16px; accent-color: var(--accent); }
+  .checkline label { font-size: 13.5px; font-weight: 500; color: var(--text); text-transform: none; letter-spacing: 0; }
+
+  /* Generate */
+  .round-select { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+  .round-btn {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 13px;
+  }
+  .round-btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+
+  .matchup-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+  .matchup-block {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 9px; padding: 9px 10px;
+  }
+  .matchup-row {
+    display: grid; grid-template-columns: 1fr auto 1fr 110px auto; gap: 8px; align-items: center;
+  }
+  .matchup-row select {
+    border: 1px solid var(--border); background: var(--surface-2); border-radius: 6px; padding: 7px 8px; min-width: 0;
+  }
+  .vs-label { color: var(--text-dim); font-weight: 800; font-size: 12px; text-align: center; }
+  .matchup-row input.label-input {
+    border: 1px solid var(--border); background: var(--surface-2); border-radius: 6px; padding: 7px 8px; font-size: 12.5px;
+  }
+
+  .caster-chip-row {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border);
+  }
+  .caster-chip-label { font-size: 11px; color: var(--text-dim); font-weight: 700; text-transform: uppercase; letter-spacing: .03em; margin-right: 2px; }
+  .caster-chip {
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text-dim);
+    font-size: 11.5px; padding: 4px 10px; border-radius: 999px; cursor: pointer; font-weight: 600;
+  }
+  .caster-chip.active { border-color: var(--caster); background: var(--caster-soft); color: var(--caster); }
+  .caster-chip-empty { font-size: 11.5px; color: var(--text-dim); font-style: italic; }
+
+  .row-actions { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+
+  button.primary {
+    border: none; background: var(--accent); color: var(--accent-ink); font-weight: 800;
+    padding: 10px 18px; border-radius: 8px; cursor: pointer; font-size: 13.5px;
+  }
+  button.primary:hover { filter: brightness(1.06); }
+  button.secondary {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text); font-weight: 700;
+    padding: 10px 16px; border-radius: 8px; cursor: pointer; font-size: 13.5px;
+  }
+  button.secondary:hover { border-color: var(--accent); color: var(--accent); }
+  button.ghost {
+    border: none; background: transparent; color: var(--text-dim); font-weight: 700;
+    padding: 8px 10px; border-radius: 8px; cursor: pointer; font-size: 12.5px;
+  }
+  button.ghost:hover { color: var(--bad); }
+
+  /* Glossary */
+  details.glossary {
+    border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface);
+    margin-bottom: 18px;
+  }
+  details.glossary summary {
+    cursor: pointer; padding: 12px 14px; font-weight: 700; font-size: 13.5px; list-style: none;
+    display: flex; align-items: center; gap: 8px;
+  }
+  details.glossary summary::-webkit-details-marker { display: none; }
+  details.glossary summary::before { content: "▸"; color: var(--accent); font-size: 11px; transition: transform .15s; }
+  details.glossary[open] summary::before { transform: rotate(90deg); }
+  .glossary-body { padding: 0 14px 14px; }
+  .glossary-list { margin: 0; display: grid; grid-template-columns: 168px 1fr; gap: 9px 14px; }
+  .glossary-list dt {
+    font-family: var(--mono); font-weight: 700; color: var(--accent); font-size: 12.5px; padding-top: 1px;
+  }
+  .glossary-list dd { margin: 0; font-size: 13px; color: var(--text-dim); line-height: 1.6; }
+  .glossary-list dd b { color: var(--text); font-weight: 700; }
+  .gloss-current {
+    margin-top: 7px; padding: 6px 9px; background: var(--surface-2); border-left: 2px solid var(--accent);
+    border-radius: 4px; font-size: 11.5px; color: var(--text); font-family: var(--mono);
+    font-variant-numeric: tabular-nums; line-height: 1.5; word-break: break-word;
+  }
+  @media (max-width: 640px) {
+    .glossary-list { grid-template-columns: 1fr; }
+    .glossary-list dt { padding-top: 8px; }
+  }
+
+  /* Standings / rounds */
+  .round-switcher { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .round-pill {
+    border: 1px solid var(--border); background: var(--surface); padding: 7px 10px 7px 14px; border-radius: 8px;
+    cursor: pointer; font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 6px; color: var(--text);
+  }
+  .round-pill.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .round-pill .icon-btn { width: 18px; height: 18px; font-size: 11px; }
+  .round-add-btn {
+    border: 1px dashed var(--border); background: transparent; color: var(--text-dim); padding: 7px 14px;
+    border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 13px;
+  }
+  .round-add-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .match-entry-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
+  .match-entry { background: var(--surface); border: 1px solid var(--border); border-radius: 9px; padding: 12px; }
+  .match-entry-teams { display: grid; grid-template-columns: 1fr auto 1fr 90px auto; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .match-entry-teams select {
+    border: 1px solid var(--border); background: var(--surface-2); border-radius: 6px; padding: 7px 8px; min-width: 0;
+  }
+  .map-scores { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .map-score-row {
+    display: flex; align-items: center; gap: 4px; background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 7px; padding: 5px 8px;
+  }
+  .map-score-row .map-idx { font-size: 11px; color: var(--text-dim); font-weight: 700; margin-right: 2px; }
+  .map-score-row input {
+    width: 44px; border: 1px solid var(--border); background: var(--surface); border-radius: 5px; padding: 4px 5px;
+    text-align: center; font-variant-numeric: tabular-nums;
+  }
+  .map-score-row .colon { color: var(--text-dim); font-weight: 800; }
+  .map-score-row button { border: none; background: transparent; color: var(--text-dim); cursor: pointer; font-size: 12px; }
+  .add-map-btn {
+    border: 1px dashed var(--border); background: transparent; color: var(--text-dim); padding: 5px 10px;
+    border-radius: 7px; cursor: pointer; font-size: 12px; font-weight: 600;
+  }
+  .add-map-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .match-summary { font-size: 12.5px; color: var(--text-dim); font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .match-summary b { color: var(--text); }
+
+  .standings-wrap-inner {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow-x: auto;
+  }
+  .standings-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .standings-table th, .standings-table td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  .standings-table tr:last-child td { border-bottom: none; }
+  .standings-table th {
+    font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-dim); font-weight: 700;
+  }
+  .standings-table td.num { font-variant-numeric: tabular-nums; text-align: right; }
+
+  .pairing-bucket {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 12px;
+  }
+  .pairing-bucket-title {
+    font-size: 12.5px; font-weight: 700; color: var(--text-dim); margin-bottom: 8px; text-transform: uppercase; letter-spacing: .03em;
+  }
+  .pairing-pair {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0;
+    border-top: 1px dashed var(--border); font-size: 13.5px; font-weight: 600;
+  }
+  .pairing-pair:first-of-type { border-top: none; }
+  .pairing-bye { font-size: 12.5px; color: var(--text-dim); font-style: italic; padding-top: 6px; }
+
+  .results-header {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .results-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px;
+  }
+  .result-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
+  }
+  .result-head {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+    padding: 10px 12px; border-bottom: 1px solid var(--border); background: var(--surface-2);
+  }
+  .result-head-text { min-width: 0; }
+  .result-title { font-weight: 800; font-size: 13.5px; }
+  .result-casters { font-size: 11px; color: var(--caster); margin-top: 3px; font-weight: 600; }
+  .badge {
+    font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; text-transform: uppercase; letter-spacing: .03em;
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .badge.ok { background: var(--good-soft); color: var(--good); }
+  .badge.warn { background: var(--bad-soft); color: var(--bad); }
+  .result-filename { font-family: var(--mono); font-size: 11px; color: var(--text-dim); padding: 8px 12px 0; }
+  .result-json {
+    font-family: var(--mono); font-size: 11.5px; line-height: 1.55; padding: 8px 12px 12px; margin: 0;
+    white-space: pre; overflow-x: auto; color: var(--text); font-variant-numeric: tabular-nums;
+    max-height: 260px; overflow-y: auto;
+  }
+  .result-actions { display: flex; gap: 8px; padding: 0 12px 12px; }
+  .result-actions button {
+    flex: 1; border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    padding: 7px; border-radius: 7px; cursor: pointer; font-size: 12px; font-weight: 700;
+  }
+  .result-actions button:hover { border-color: var(--accent); color: var(--accent); }
+  .result-actions button.copied { border-color: var(--good); color: var(--good); }
+
+  .empty-hint {
+    color: var(--text-dim); font-size: 13px; border: 1px dashed var(--border); border-radius: var(--radius);
+    padding: 20px; text-align: center;
+  }
+
+  @media (max-width: 640px) {
+    .matchup-row { grid-template-columns: 1fr; }
+    .vs-label { display: none; }
+  }
+</style>
+
+<div class="app">
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark">⚔</div>
+      <div class="brand-text">
+        <h1>DJHebei's Matchzy Config Generator</h1>
+        <p>Generate MatchZy match configs, track Swiss standings, and suggest next-round pairings.</p>
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="roster">Roster</button>
+      <button class="tab-btn" data-tab="casters">Casters / Observers</button>
+      <button class="tab-btn" data-tab="settings">Defaults</button>
+      <button class="tab-btn" data-tab="standings">Standings</button>
+      <button class="tab-btn" data-tab="generate">Generate Configs</button>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <button class="secondary" id="exportBtn">⬇ Export Backup JSON</button>
+    <button class="secondary" id="importBtn">⬆ Import Backup JSON</button>
+    <input type="file" id="importFile" accept="application/json" style="display:none;">
+    <span class="toolbar-status" id="toolbarStatus"></span>
+    <span class="toolbar-hint">Data only lives in this computer's browser — LAN-cafe PCs often run disk-restore software that wipes localStorage on reboot. Export a backup file to a USB drive as soon as you finish entering rosters, so you can re-import it anytime.</span>
+  </div>
+
+  <section class="tab-panel active" id="tab-roster">
+    <h2 class="section-title">Team Roster</h2>
+    <p class="lede">Enter each team's SteamID64s and player names once — every round after that, just pick teams from the dropdowns to generate configs, no retyping.</p>
+    <div class="team-grid" id="teamGrid"></div>
+    <button class="add-team-card" id="addTeamBtn">+ Add team</button>
+    <p class="storage-note">Data is saved locally in this browser (localStorage). Switching devices or clearing cache means re-entering everything, or restoring via "Import Backup" above.</p>
+  </section>
+
+  <section class="tab-panel" id="tab-casters">
+    <h2 class="section-title">Casters / Observers</h2>
+    <p class="lede">Once entered, you can assign casters/observers to a specific match when generating each round — their SteamIDs get written into that match's <code>spectators</code> field, so they land in the spectator slot automatically instead of being counted as players.</p>
+    <div class="caster-card">
+      <div class="team-card-head"><h3>Casters / Observers</h3></div>
+      <div id="casterRows"></div>
+      <button class="add-player-btn" id="addCasterBtn">+ Add caster/observer</button>
+    </div>
+  </section>
+
+  <section class="tab-panel" id="tab-settings">
+    <h2 class="section-title">Default Settings</h2>
+    <p class="lede">These values apply to every generated match config, using the same field structure as a typical MatchZy test_match.json.</p>
+    <div class="settings-grid">
+      <div class="field">
+        <label for="hostnamePrefix">Hostname prefix</label>
+        <input type="text" id="hostnamePrefix" placeholder="MY TOURNAMENT">
+      </div>
+      <div class="field">
+        <label for="playersPerTeam">Players per team (players_per_team)</label>
+        <input type="number" id="playersPerTeam" min="1" max="10" step="1">
+      </div>
+      <div class="field" style="grid-column: 1 / -1;">
+        <label for="maplist">Map pool (maplist) — one per line</label>
+        <textarea id="maplist"></textarea>
+      </div>
+      <div class="field" style="grid-column: 1 / -1;">
+        <label for="matchStartMessage">Match-start welcome message (matchzy_match_start_message)</label>
+        <input type="text" id="matchStartMessage" placeholder="{Green}Welcome to the tournament!{Default}">
+      </div>
+      <div class="checkline">
+        <input type="checkbox" id="clinchSeries">
+        <label for="clinchSeries">clinch_series — end the series early once one side clinches the win</label>
+      </div>
+      <div class="checkline">
+        <input type="checkbox" id="skipVeto">
+        <label for="skipVeto">skip_veto — skip veto, just use the map pool order</label>
+      </div>
+    </div>
+  </section>
+
+  <section class="tab-panel" id="tab-standings">
+    <h2 class="section-title">Record Match Results</h2>
+    <p class="lede">Record each match's map scores by round. The tool auto-computes round differential, standings, and next-round pairing suggestions — fold-pairing the high round-diff teams against the low ones within a bucket, with automatic rematch detection and avoidance.</p>
+
+    <div class="round-switcher" id="roundSwitcher"></div>
+    <div class="match-entry-list" id="matchEntryList"></div>
+    <button class="secondary" id="addMatchEntryBtn">+ Add match result</button>
+
+    <h2 class="section-title" style="margin-top:28px;">Standings</h2>
+    <div id="standingsWrap"></div>
+
+    <h2 class="section-title" style="margin-top:28px;">Next Round Pairing Suggestion</h2>
+    <div class="row-actions">
+      <button class="primary" id="computePairingBtn">Compute Pairing Suggestion</button>
+    </div>
+    <div id="pairingResult"></div>
+  </section>
+
+  <section class="tab-panel" id="tab-generate">
+    <h2 class="section-title">This Round's Matchups</h2>
+    <div class="round-select" id="roundSelect">
+      <button class="round-btn" data-round="bo1" data-nummaps="1">BO1</button>
+      <button class="round-btn active" data-round="bo3" data-nummaps="3">BO3</button>
+      <button class="round-btn" data-round="bo5" data-nummaps="5">BO5</button>
+    </div>
+
+    <div class="matchup-list" id="matchupList"></div>
+    <div class="row-actions">
+      <button class="secondary" id="addMatchupBtn">+ Add matchup</button>
+      <button class="primary" id="generateBtn" style="margin-left:auto;">Generate All Configs for This Round</button>
+    </div>
+
+    <div class="results-header" id="resultsTitle" style="display:none;">
+      <h2 class="section-title" style="margin:0;">Generated Results</h2>
+      <button class="secondary" id="zipAllBtn">⬇ Download all (.zip)</button>
+    </div>
+    <div class="results-grid" id="resultsGrid"></div>
+
+    <details class="glossary">
+      <summary>What each config field does</summary>
+      <div class="glossary-body">
+        <dl class="glossary-list">
+          <dt>team1 / team2</dt>
+          <dd>
+            <b>The two competing teams.</b> Contains the team name (<code>name</code>) and roster (<code>players</code>, SteamID64 → display name). The server only recognizes SteamIDs — anyone not connected, or with a mistyped ID, won't count toward the match.
+            <div class="gloss-current" id="gcTeams">—</div>
+          </dd>
+
+          <dt>num_maps</dt>
+          <dd>
+            <b>How many maps the series is played over.</b> BO1 = 1, BO3 = 3, BO5 = 5 — set automatically by the BO1/BO3/BO5 buttons above.
+            <div class="gloss-current" id="gcNumMaps">—</div>
+          </dd>
+
+          <dt>maplist</dt>
+          <dd>
+            <b>The map pool available for veto.</b> Both teams ban/pick from this list before the match — it comes from the "Defaults" tab.
+            <div class="gloss-current" id="gcMaplist">—</div>
+          </dd>
+
+          <dt>skip_veto</dt>
+          <dd>
+            <b>Whether to skip the veto phase.</b> When on, no map selection is needed — maps play in maplist order. Good for warmups/tests; usually off for official matches.
+            <div class="gloss-current" id="gcSkipVeto">—</div>
+          </dd>
+
+          <dt>clinch_series</dt>
+          <dd>
+            <b>Ends the series as soon as it's decided.</b> With this on, a BO3 that reaches 2-0 ends right there instead of playing out a meaningless third map — saves time.
+            <div class="gloss-current" id="gcClinch">—</div>
+          </dd>
+
+          <dt>players_per_team</dt>
+          <dd>
+            <b>The roster size cap per team.</b> Used to check whether enough players are ready to start, and to stop extra players from subbing in.
+            <div class="gloss-current" id="gcPpt">—</div>
+          </dd>
+
+          <dt>spectators <span style="opacity:.6;font-weight:400;">(optional)</span></dt>
+          <dd>
+            <b>The caster/observer list.</b> Same format as players: SteamID64 → name. This field only appears in a match's generated JSON if you've toggled casters on for that specific match below — otherwise it's omitted.
+            <div class="gloss-current" id="gcSpectators">—</div>
+          </dd>
+
+          <dt>cvars.hostname</dt>
+          <dd>
+            <b>The server's display name in-game / in the server browser.</b> Lets players, casters, and viewers confirm which match they've connected to. Format: prefix | Team A vs Team B.
+            <div class="gloss-current" id="gcHostname">—</div>
+          </dd>
+
+          <dt>cvars.matchzy_match_start_message</dt>
+          <dd>
+            <b>The welcome message broadcast to everyone once the match goes live.</b> Color is controlled with tags like <code>{Green}</code>/<code>{Default}</code>; it comes from the "Defaults" tab.
+          </dd>
+
+          <dt>matchid <span style="opacity:.6;font-weight:400;">(not generated)</span></dt>
+          <dd>A unique match identifier, mainly used to tell demos/log files apart. This tool doesn't generate it — if omitted, MatchZy assigns one automatically, and it has no effect on the match itself.</dd>
+        </dl>
+      </div>
+    </details>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var STORAGE_KEY = "matchzy_config_generator_v3";
+
+  function team(name, playerPairs) {
+    return {
+      id: uid(), name: name,
+      players: playerPairs.map(function (p) { return { steamid: p[0], name: p[1] }; })
+    };
+  }
+
+  // Public/GitHub build: fully generic starter data — no team names, players,
+  // casters, or event branding tied to any real tournament. Everything here
+  // is a blank template; real data only ever lives in your browser's
+  // localStorage, never in this file.
+  var DEFAULT_TEAMS = [
+    team("Team 1", [["", ""]]),
+    team("Team 2", [["", ""]]),
+    team("Team 3", [["", ""]]),
+    team("Team 4", [["", ""]]),
+    team("Team 5", [["", ""]]),
+    team("Team 6", [["", ""]]),
+    team("Team 7", [["", ""]]),
+    team("Team 8", [["", ""]])
+  ];
+
+  var DEFAULT_CASTERS = [];
+
+  var DEFAULT_MAPLIST = ["de_ancient", "de_anubis", "de_dust2", "de_inferno", "de_mirage", "de_nuke", "de_cache"];
+
+  var ROUND1_PAIRS = [
+    ["Team 1", "Team 2"],
+    ["Team 3", "Team 4"],
+    ["Team 5", "Team 6"],
+    ["Team 7", "Team 8"]
+  ];
+
+  var state = loadState();
+  var currentRound = { key: "bo3", numMaps: 3, matchups: [] };
+  currentRound.matchups = makeMatchupsFromPairs(ROUND1_PAIRS);
+
+  function uid() { return Math.random().toString(36).slice(2, 10); }
+
+  function defaultState() {
+    return {
+      teams: DEFAULT_TEAMS,
+      casters: DEFAULT_CASTERS.map(function (c) { return { id: uid(), steamid: c.steamid, name: c.name }; }),
+      rounds: [{ id: uid(), matches: [] }],
+      settings: {
+        hostnamePrefix: "MY TOURNAMENT",
+        playersPerTeam: 5,
+        maplist: DEFAULT_MAPLIST.slice(),
+        clinchSeries: true,
+        skipVeto: false,
+        matchStartMessage: "{Green}Welcome to the tournament!{Default}"
+      }
+    };
+  }
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultState();
+      var parsed = JSON.parse(raw);
+      if (!parsed.teams || !parsed.teams.length) return defaultState();
+      if (!parsed.casters) parsed.casters = [];
+      if (!parsed.rounds || !parsed.rounds.length) parsed.rounds = [{ id: uid(), matches: [] }];
+      return parsed;
+    } catch (e) {
+      return defaultState();
+    }
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* sandboxed, ignore */ }
+  }
+
+  function findTeamByName(name) {
+    for (var i = 0; i < state.teams.length; i++) {
+      if (state.teams[i].name === name) return state.teams[i];
+    }
+    return null;
+  }
+
+  function allCasterIds() {
+    return state.casters.map(function (c) { return c.id; });
+  }
+
+  function makeMatchupsFromPairs(pairs) {
+    return pairs.map(function (p, i) {
+      var t1 = findTeamByName(p[0]);
+      var t2 = findTeamByName(p[1]);
+      return { id: uid(), team1Id: t1 ? t1.id : "", team2Id: t2 ? t2.id : "", label: "", casterIds: allCasterIds() };
+    });
+  }
+
+  /* ---------- Tabs ---------- */
+  var tabBtns = document.querySelectorAll(".tab-btn");
+  var panels = document.querySelectorAll(".tab-panel");
+  tabBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      tabBtns.forEach(function (b) { b.classList.remove("active"); });
+      panels.forEach(function (p) { p.classList.remove("active"); });
+      btn.classList.add("active");
+      document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+    });
+  });
+
+  /* ---------- Roster ---------- */
+  var teamGrid = document.getElementById("teamGrid");
+
+  function renderRoster() {
+    teamGrid.innerHTML = "";
+    state.teams.forEach(function (team) {
+      var card = document.createElement("div");
+      card.className = "team-card";
+
+      var head = document.createElement("div");
+      head.className = "team-card-head";
+      var nameInput = document.createElement("input");
+      nameInput.className = "team-name-input";
+      nameInput.value = team.name;
+      nameInput.addEventListener("input", function () {
+        team.name = nameInput.value;
+        saveState();
+        renderGenerate(true);
+      });
+      var delBtn = document.createElement("button");
+      delBtn.className = "icon-btn";
+      delBtn.title = "Delete team";
+      delBtn.textContent = "✕";
+      delBtn.addEventListener("click", function () {
+        state.teams = state.teams.filter(function (t) { return t.id !== team.id; });
+        saveState();
+        renderRoster();
+        renderGenerate(true);
+      });
+      head.appendChild(nameInput);
+      head.appendChild(delBtn);
+      card.appendChild(head);
+
+      team.players.forEach(function (player, idx) {
+        var row = document.createElement("div");
+        row.className = "player-row";
+
+        var sid = document.createElement("input");
+        sid.className = "steamid-input";
+        sid.placeholder = "SteamID64";
+        sid.value = player.steamid;
+        sid.addEventListener("input", function () {
+          player.steamid = sid.value.trim();
+          sid.classList.toggle("warn", sid.value.length > 0 && !/^[0-9]{17}$/.test(sid.value.trim()));
+          saveState();
+        });
+        sid.classList.toggle("warn", sid.value.length > 0 && !/^[0-9]{17}$/.test(sid.value.trim()));
+
+        var pname = document.createElement("input");
+        pname.className = "pname-input";
+        pname.placeholder = "Player name";
+        pname.value = player.name;
+        pname.addEventListener("input", function () {
+          player.name = pname.value;
+          saveState();
+        });
+
+        var rm = document.createElement("button");
+        rm.className = "icon-btn";
+        rm.textContent = "✕";
+        rm.title = "Remove player";
+        rm.addEventListener("click", function () {
+          team.players.splice(idx, 1);
+          saveState();
+          renderRoster();
+        });
+
+        row.appendChild(sid);
+        row.appendChild(pname);
+        row.appendChild(rm);
+        card.appendChild(row);
+      });
+
+      var addPlayerBtn = document.createElement("button");
+      addPlayerBtn.className = "add-player-btn";
+      addPlayerBtn.textContent = "+ Add player";
+      addPlayerBtn.addEventListener("click", function () {
+        team.players.push({ steamid: "", name: "" });
+        saveState();
+        renderRoster();
+      });
+      card.appendChild(addPlayerBtn);
+
+      teamGrid.appendChild(card);
+    });
+  }
+
+  document.getElementById("addTeamBtn").addEventListener("click", function () {
+    state.teams.push({ id: uid(), name: "New Team", players: [{ steamid: "", name: "" }] });
+    saveState();
+    renderRoster();
+    renderGenerate(true);
+  });
+
+  /* ---------- Casters ---------- */
+  var casterRows = document.getElementById("casterRows");
+
+  function renderCasters() {
+    casterRows.innerHTML = "";
+    state.casters.forEach(function (caster, idx) {
+      var row = document.createElement("div");
+      row.className = "player-row";
+
+      var sid = document.createElement("input");
+      sid.className = "steamid-input";
+      sid.placeholder = "SteamID64";
+      sid.value = caster.steamid;
+      sid.addEventListener("input", function () {
+        caster.steamid = sid.value.trim();
+        sid.classList.toggle("warn", sid.value.length > 0 && !/^[0-9]{17}$/.test(sid.value.trim()));
+        saveState();
+      });
+      sid.classList.toggle("warn", sid.value.length > 0 && !/^[0-9]{17}$/.test(sid.value.trim()));
+
+      var pname = document.createElement("input");
+      pname.className = "pname-input";
+      pname.placeholder = "Caster/observer name";
+      pname.value = caster.name;
+      pname.addEventListener("input", function () {
+        caster.name = pname.value;
+        saveState();
+        renderGenerate(true);
+      });
+
+      var rm = document.createElement("button");
+      rm.className = "icon-btn";
+      rm.textContent = "✕";
+      rm.title = "Remove";
+      rm.addEventListener("click", function () {
+        state.casters.splice(idx, 1);
+        currentRound.matchups.forEach(function (m) {
+          m.casterIds = m.casterIds.filter(function (cid) { return cid !== caster.id; });
+        });
+        saveState();
+        renderCasters();
+        renderGenerate(true);
+      });
+
+      row.appendChild(sid);
+      row.appendChild(pname);
+      row.appendChild(rm);
+      casterRows.appendChild(row);
+    });
+  }
+
+  document.getElementById("addCasterBtn").addEventListener("click", function () {
+    state.casters.push({ id: uid(), steamid: "", name: "" });
+    saveState();
+    renderCasters();
+    renderGenerate(true);
+  });
+
+  /* ---------- Settings ---------- */
+  var hostnamePrefixEl = document.getElementById("hostnamePrefix");
+  var playersPerTeamEl = document.getElementById("playersPerTeam");
+  var maplistEl = document.getElementById("maplist");
+  var matchStartMessageEl = document.getElementById("matchStartMessage");
+  var clinchSeriesEl = document.getElementById("clinchSeries");
+  var skipVetoEl = document.getElementById("skipVeto");
+
+  function renderSettings() {
+    hostnamePrefixEl.value = state.settings.hostnamePrefix;
+    playersPerTeamEl.value = state.settings.playersPerTeam;
+    maplistEl.value = state.settings.maplist.join("\n");
+    matchStartMessageEl.value = state.settings.matchStartMessage || "";
+    clinchSeriesEl.checked = state.settings.clinchSeries;
+    skipVetoEl.checked = state.settings.skipVeto;
+  }
+
+  [hostnamePrefixEl, playersPerTeamEl, maplistEl, matchStartMessageEl].forEach(function (el) {
+    el.addEventListener("input", function () {
+      state.settings.hostnamePrefix = hostnamePrefixEl.value;
+      state.settings.playersPerTeam = parseInt(playersPerTeamEl.value, 10) || 5;
+      state.settings.maplist = maplistEl.value.split("\n").map(function (s) { return s.trim(); }).filter(Boolean);
+      state.settings.matchStartMessage = matchStartMessageEl.value;
+      saveState();
+      updateGlossaryPreview();
+    });
+  });
+  [clinchSeriesEl, skipVetoEl].forEach(function (el) {
+    el.addEventListener("change", function () {
+      state.settings.clinchSeries = clinchSeriesEl.checked;
+      state.settings.skipVeto = skipVetoEl.checked;
+      saveState();
+      updateGlossaryPreview();
+    });
+  });
+
+  /* ---------- Standings / Swiss pairing ---------- */
+  var currentStandingsRoundIdx = 0;
+
+  function pairKey(a, b) { return a < b ? a + "|" + b : b + "|" + a; }
+  function mapsNeededFor(bo) { return Math.ceil(bo / 2); }
+
+  function computeMatchResult(entry) {
+    var t1Wins = 0, t2Wins = 0, diff = 0;
+    entry.maps.forEach(function (mp) {
+      var a = parseInt(mp.t1, 10), b = parseInt(mp.t2, 10);
+      if (isNaN(a) || isNaN(b)) return;
+      if (a > b) t1Wins++; else if (b > a) t2Wins++;
+      diff += (a - b);
+    });
+    var needed = mapsNeededFor(entry.bo);
+    var winnerId = null, loserId = null;
+    if (t1Wins >= needed) { winnerId = entry.team1Id; loserId = entry.team2Id; }
+    else if (t2Wins >= needed) { winnerId = entry.team2Id; loserId = entry.team1Id; }
+    return { t1Wins: t1Wins, t2Wins: t2Wins, diff: diff, needed: needed, winnerId: winnerId, loserId: loserId };
+  }
+
+  function teamNameById(id) {
+    var t = state.teams.filter(function (x) { return x.id === id; })[0];
+    return t ? t.name : "?";
+  }
+
+  var roundSwitcherEl = document.getElementById("roundSwitcher");
+  function renderRoundSwitcher() {
+    roundSwitcherEl.innerHTML = "";
+    state.rounds.forEach(function (r, idx) {
+      var pill = document.createElement("button");
+      pill.type = "button";
+      pill.className = "round-pill" + (idx === currentStandingsRoundIdx ? " active" : "");
+      var label = document.createElement("span");
+      label.textContent = "Round " + (idx + 1);
+      pill.appendChild(label);
+      if (state.rounds.length > 1) {
+        var rm = document.createElement("span");
+        rm.className = "icon-btn";
+        rm.textContent = "✕";
+        rm.title = "Delete this round";
+        rm.addEventListener("click", function (evt) {
+          evt.stopPropagation();
+          state.rounds.splice(idx, 1);
+          if (currentStandingsRoundIdx >= state.rounds.length) currentStandingsRoundIdx = state.rounds.length - 1;
+          saveState();
+          renderStandingsTab();
+        });
+        pill.appendChild(rm);
+      }
+      pill.addEventListener("click", function () {
+        currentStandingsRoundIdx = idx;
+        renderStandingsTab();
+      });
+      roundSwitcherEl.appendChild(pill);
+    });
+
+    var addBtn = document.createElement("button");
+    addBtn.type = "button";
+    addBtn.className = "round-add-btn";
+    addBtn.textContent = "+ Add round";
+    addBtn.addEventListener("click", function () {
+      state.rounds.push({ id: uid(), matches: [] });
+      currentStandingsRoundIdx = state.rounds.length - 1;
+      saveState();
+      renderStandingsTab();
+    });
+    roundSwitcherEl.appendChild(addBtn);
+  }
+
+  var matchEntryListEl = document.getElementById("matchEntryList");
+
+  function renderMatchEntries() {
+    matchEntryListEl.innerHTML = "";
+    var round = state.rounds[currentStandingsRoundIdx];
+    if (!round) return;
+    round.matches.forEach(function (entry, idx) {
+      matchEntryListEl.appendChild(buildMatchEntryCard(entry, idx, round));
+    });
+  }
+
+  // Builds one match-entry card. Score/team/BO inputs only patch data + refresh
+  // this card's own summary text in place — they never trigger a full list
+  // re-render, so typing in a score box doesn't destroy the input mid-keystroke.
+  function buildMatchEntryCard(entry, idx, round) {
+    var card = document.createElement("div");
+    card.className = "match-entry";
+
+    var teamsRow = document.createElement("div");
+    teamsRow.className = "match-entry-teams";
+
+    var sel1 = document.createElement("select");
+    sel1.innerHTML = teamOptionsHtml(entry.team1Id);
+    sel1.addEventListener("change", function () { entry.team1Id = sel1.value; saveState(); refreshCard(); renderStandingsTable(); });
+
+    var vs = document.createElement("div");
+    vs.className = "vs-label";
+    vs.textContent = "VS";
+
+    var sel2 = document.createElement("select");
+    sel2.innerHTML = teamOptionsHtml(entry.team2Id);
+    sel2.addEventListener("change", function () { entry.team2Id = sel2.value; saveState(); refreshCard(); renderStandingsTable(); });
+
+    var boSel = document.createElement("select");
+    [1, 3, 5].forEach(function (n) {
+      var opt = document.createElement("option");
+      opt.value = String(n); opt.textContent = "BO" + n;
+      if (entry.bo === n) opt.selected = true;
+      boSel.appendChild(opt);
+    });
+    boSel.addEventListener("change", function () {
+      entry.bo = parseInt(boSel.value, 10);
+      saveState(); refreshCard(); renderStandingsTable();
+    });
+
+    var rm = document.createElement("button");
+    rm.className = "icon-btn";
+    rm.textContent = "✕";
+    rm.title = "Delete this result";
+    rm.addEventListener("click", function () {
+      round.matches.splice(idx, 1);
+      saveState(); renderMatchEntries(); renderStandingsTable();
+    });
+
+    teamsRow.appendChild(sel1);
+    teamsRow.appendChild(vs);
+    teamsRow.appendChild(sel2);
+    teamsRow.appendChild(boSel);
+    teamsRow.appendChild(rm);
+    card.appendChild(teamsRow);
+
+    var mapsRow = document.createElement("div");
+    mapsRow.className = "map-scores";
+    card.appendChild(mapsRow);
+
+    var addMapBtn = document.createElement("button");
+    addMapBtn.type = "button";
+    addMapBtn.className = "add-map-btn";
+    addMapBtn.textContent = "+ Add map score";
+    addMapBtn.addEventListener("click", function () {
+      entry.maps.push({ t1: "", t2: "" });
+      saveState();
+      renderMapsRow();
+      refreshCard();
+    });
+    card.appendChild(addMapBtn);
+
+    var summary = document.createElement("div");
+    summary.className = "match-summary";
+    card.appendChild(summary);
+
+    function renderMapsRow() {
+      mapsRow.innerHTML = "";
+      entry.maps.forEach(function (mp, mIdx) {
+        var row = document.createElement("div");
+        row.className = "map-score-row";
+        var idxLabel = document.createElement("span");
+        idxLabel.className = "map-idx";
+        idxLabel.textContent = "Map " + (mIdx + 1);
+
+        var in1 = document.createElement("input");
+        in1.type = "number"; in1.min = "0"; in1.value = mp.t1;
+        in1.addEventListener("input", function () { mp.t1 = in1.value; saveState(); refreshCard(); renderStandingsTable(); });
+
+        var colon = document.createElement("span");
+        colon.className = "colon"; colon.textContent = ":";
+
+        var in2 = document.createElement("input");
+        in2.type = "number"; in2.min = "0"; in2.value = mp.t2;
+        in2.addEventListener("input", function () { mp.t2 = in2.value; saveState(); refreshCard(); renderStandingsTable(); });
+
+        var rmMap = document.createElement("button");
+        rmMap.type = "button";
+        rmMap.textContent = "✕";
+        rmMap.addEventListener("click", function () {
+          entry.maps.splice(mIdx, 1);
+          saveState();
+          renderMapsRow();
+          refreshCard();
+          renderStandingsTable();
+        });
+
+        row.appendChild(idxLabel); row.appendChild(in1); row.appendChild(colon); row.appendChild(in2); row.appendChild(rmMap);
+        mapsRow.appendChild(row);
+      });
+    }
+
+    function refreshCard() {
+      var result = computeMatchResult(entry);
+      addMapBtn.style.display = result.winnerId ? "none" : "";
+      var t1n = teamNameById(entry.team1Id);
+      if (result.winnerId) {
+        var winnerName = teamNameById(result.winnerId);
+        summary.innerHTML = "<b>" + escapeHtml(winnerName) + "</b> won ・ " + result.t1Wins + "-" + result.t2Wins +
+          " ・ Round diff " + escapeHtml(t1n) + " " + (result.diff >= 0 ? "+" : "") + result.diff;
+      } else {
+        summary.textContent = "Not decided yet (" + result.t1Wins + "-" + result.t2Wins + ", BO" + entry.bo + " needs " + result.needed + " wins)";
+      }
+    }
+
+    renderMapsRow();
+    refreshCard();
+
+    return card;
+  }
+
+  document.getElementById("addMatchEntryBtn").addEventListener("click", function () {
+    var round = state.rounds[currentStandingsRoundIdx];
+    if (!round) return;
+    round.matches.push({
+      id: uid(),
+      team1Id: state.teams[0] ? state.teams[0].id : "",
+      team2Id: state.teams[1] ? state.teams[1].id : "",
+      bo: 3,
+      maps: []
+    });
+    saveState();
+    renderMatchEntries();
+    renderStandingsTable();
+  });
+
+  function computeStandings() {
+    var table = {};
+    state.teams.forEach(function (t) {
+      table[t.id] = { teamId: t.id, name: t.name, wins: 0, losses: 0, roundDiff: 0, played: 0 };
+    });
+    var playedPairs = {};
+
+    state.rounds.forEach(function (round) {
+      round.matches.forEach(function (entry) {
+        if (!entry.team1Id || !entry.team2Id || entry.team1Id === entry.team2Id) return;
+        var result = computeMatchResult(entry);
+        var k = pairKey(entry.team1Id, entry.team2Id);
+        playedPairs[k] = (playedPairs[k] || 0) + 1;
+        if (!result.winnerId) return;
+        if (table[entry.team1Id]) { table[entry.team1Id].roundDiff += result.diff; table[entry.team1Id].played++; }
+        if (table[entry.team2Id]) { table[entry.team2Id].roundDiff += -result.diff; table[entry.team2Id].played++; }
+        if (table[result.winnerId]) table[result.winnerId].wins++;
+        if (table[result.loserId]) table[result.loserId].losses++;
+      });
+    });
+
+    var arr = Object.keys(table).map(function (id) { return table[id]; });
+    arr.sort(function (a, b) {
+      if (b.wins !== a.wins) return b.wins - a.wins;
+      if (b.roundDiff !== a.roundDiff) return b.roundDiff - a.roundDiff;
+      return a.name.localeCompare(b.name);
+    });
+    return { standings: arr, playedPairs: playedPairs };
+  }
+
+  var standingsWrapEl = document.getElementById("standingsWrap");
+  function renderStandingsTable() {
+    var data = computeStandings();
+    var rows = data.standings.map(function (r, i) {
+      return "<tr><td>" + (i + 1) + "</td><td>" + escapeHtml(r.name) + "</td>" +
+        '<td class="num">' + r.wins + "-" + r.losses + "</td>" +
+        '<td class="num">' + (r.roundDiff >= 0 ? "+" : "") + r.roundDiff + "</td>" +
+        '<td class="num">' + r.played + "</td></tr>";
+    }).join("");
+    standingsWrapEl.innerHTML =
+      '<div class="standings-wrap-inner"><table class="standings-table"><thead><tr>' +
+      "<th>#</th><th>Team</th><th>Record</th><th>Round Diff</th><th>Played</th>" +
+      "</tr></thead><tbody>" + (rows || '<tr><td colspan="5" style="color:var(--text-dim);">No decided match results yet</td></tr>') + "</tbody></table></div>";
+  }
+
+  function renderStandingsTab() {
+    renderRoundSwitcher();
+    renderMatchEntries();
+    renderStandingsTable();
+    document.getElementById("pairingResult").innerHTML = "";
+  }
+
+  function allMatchings(pool) {
+    if (pool.length === 0) return [[]];
+    var first = pool[0];
+    var rest = pool.slice(1);
+    var results = [];
+    for (var i = 0; i < rest.length; i++) {
+      var partner = rest[i];
+      var remaining = rest.slice(0, i).concat(rest.slice(i + 1));
+      var subMatchings = allMatchings(remaining);
+      subMatchings.forEach(function (sm) {
+        results.push([[first, partner]].concat(sm));
+      });
+    }
+    return results;
+  }
+
+  function bestPairingForBucket(rankedIds, playedPairs) {
+    var pool = rankedIds.slice();
+    var bye = null;
+    if (pool.length % 2 === 1) { bye = pool[pool.length - 1]; pool = pool.slice(0, -1); }
+    if (pool.length === 0) return { pairs: [], bye: bye };
+
+    var half = pool.length / 2;
+    var matchings = allMatchings(pool);
+    var best = null;
+    matchings.forEach(function (m) {
+      var rematchCount = 0, foldDev = 0;
+      m.forEach(function (pair) {
+        var r1 = pool.indexOf(pair[0]), r2 = pool.indexOf(pair[1]);
+        var gap = Math.abs(r1 - r2);
+        foldDev += Math.abs(gap - half);
+        if (playedPairs[pairKey(pair[0], pair[1])]) rematchCount++;
+      });
+      if (!best || rematchCount < best.rematchCount ||
+        (rematchCount === best.rematchCount && foldDev < best.foldDev)) {
+        best = { pairs: m, rematchCount: rematchCount, foldDev: foldDev };
+      }
+    });
+
+    var pairsOut = best.pairs.map(function (pair) {
+      return { team1Id: pair[0], team2Id: pair[1], isRematch: !!playedPairs[pairKey(pair[0], pair[1])] };
+    });
+    return { pairs: pairsOut, bye: bye };
+  }
+
+  var lastPairingSuggestion = null;
+
+  document.getElementById("computePairingBtn").addEventListener("click", function () {
+    var data = computeStandings();
+    var standings = data.standings;
+    var playedPairs = data.playedPairs;
+
+    var buckets = [];
+    var byKey = {};
+    standings.forEach(function (r) {
+      var key = r.wins + "-" + r.losses;
+      if (!byKey[key]) { byKey[key] = []; buckets.push({ key: key, teamIds: byKey[key] }); }
+      byKey[key].push(r.teamId);
+    });
+
+    var allPairs = [];
+    var html = "";
+    buckets.forEach(function (bucket) {
+      var result = bestPairingForBucket(bucket.teamIds, playedPairs);
+      html += '<div class="pairing-bucket"><div class="pairing-bucket-title">Record ' + escapeHtml(bucket.key) +
+        " (" + bucket.teamIds.length + " teams)</div>";
+      result.pairs.forEach(function (p) {
+        allPairs.push(p);
+        html += '<div class="pairing-pair"><span>' + escapeHtml(teamNameById(p.team1Id)) + " vs " + escapeHtml(teamNameById(p.team2Id)) + "</span>" +
+          (p.isRematch ? '<span class="badge warn">⚠ Unavoidable rematch</span>' : '<span class="badge ok">First meeting</span>') + "</div>";
+      });
+      if (result.bye) {
+        html += '<div class="pairing-bye">🎫 ' + escapeHtml(teamNameById(result.bye)) + " gets a bye (odd number of teams in this bucket)</div>";
+      }
+      html += "</div>";
+    });
+
+    if (!allPairs.length) {
+      html = '<div class="empty-hint">No standings data yet — record at least one round of decided match results above.</div>';
+    } else {
+      html += '<div class="row-actions"><button class="primary" id="importPairingBtn">Import into "Generate Configs"</button></div>';
+    }
+
+    document.getElementById("pairingResult").innerHTML = html;
+    lastPairingSuggestion = allPairs;
+
+    var importBtn = document.getElementById("importPairingBtn");
+    if (importBtn) {
+      importBtn.addEventListener("click", function () {
+        currentRound.matchups = lastPairingSuggestion.map(function (p) {
+          return { id: uid(), team1Id: p.team1Id, team2Id: p.team2Id, label: "", casterIds: allCasterIds() };
+        });
+        renderGenerate(false);
+        tabBtns.forEach(function (b) { b.classList.remove("active"); });
+        panels.forEach(function (p) { p.classList.remove("active"); });
+        document.querySelector('.tab-btn[data-tab="generate"]').classList.add("active");
+        document.getElementById("tab-generate").classList.add("active");
+      });
+    }
+  });
+
+  /* ---------- Generate ---------- */
+  var roundBtns = document.querySelectorAll(".round-btn");
+  var matchupList = document.getElementById("matchupList");
+  var resultsGrid = document.getElementById("resultsGrid");
+  var resultsTitle = document.getElementById("resultsTitle");
+
+  roundBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      roundBtns.forEach(function (b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      currentRound.key = btn.dataset.round;
+      currentRound.numMaps = parseInt(btn.dataset.nummaps, 10);
+      resultsGrid.innerHTML = "";
+      resultsTitle.style.display = "none";
+      updateGlossaryPreview();
+    });
+  });
+
+  function updateGlossaryPreview() {
+    var set = function (id, text) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = text;
+    };
+
+    set("gcTeams", "Currently " + state.teams.length + " teams entered. Which ones are team1/team2 is set per matchup via the dropdowns below.");
+
+    set("gcNumMaps", "Currently set to BO" + currentRound.numMaps + " → num_maps = " + currentRound.numMaps + " in the generated output");
+
+    set("gcMaplist", "Current map pool (" + state.settings.maplist.length + " maps): " + (state.settings.maplist.join(", ") || "(empty)"));
+
+    set("gcSkipVeto", state.settings.skipVeto
+      ? "Currently: on → skip_veto = true in the output. Both teams play maps in pool order on connect, no veto."
+      : "Currently: off → skip_veto = false in the output. Both teams go through the normal veto process.");
+
+    set("gcClinch", state.settings.clinchSeries
+      ? "Currently: on → clinch_series = true in the output. The series ends as soon as it's decided."
+      : "Currently: off → clinch_series = false in the output. All num_maps maps are played even after the series is decided.");
+
+    set("gcPpt", "Currently: players_per_team = " + state.settings.playersPerTeam + " in the output");
+
+    var sampleMatch = currentRound.matchups[0];
+    var t1 = sampleMatch && state.teams.filter(function (t) { return t.id === sampleMatch.team1Id; })[0];
+    var t2 = sampleMatch && state.teams.filter(function (t) { return t.id === sampleMatch.team2Id; })[0];
+    var sampleVs = (t1 ? t1.name : "Team A") + " vs " + (t2 ? t2.name : "Team B");
+    set("gcHostname", "Example: \"" + (state.settings.hostnamePrefix || "MATCH") + " | " + sampleVs +
+      "\" (built from both team names; changes per matchup to that match's two teams)");
+
+    set("gcSpectators", "Currently " + state.casters.length + " casters/observers entered. A match's generated JSON only gets the spectators field if their name tag is lit up under that matchup below (new matchups light up all entered casters by default — untoggle as needed).");
+  }
+
+  function teamOptionsHtml(selectedId) {
+    return state.teams.map(function (t) {
+      return '<option value="' + t.id + '"' + (t.id === selectedId ? " selected" : "") + ">" + escapeHtml(t.name) + "</option>";
+    }).join("");
+  }
+
+  function renderGenerate(keepResults) {
+    matchupList.innerHTML = "";
+    currentRound.matchups.forEach(function (m) {
+      if (!m.casterIds) m.casterIds = [];
+
+      var block = document.createElement("div");
+      block.className = "matchup-block";
+
+      var row = document.createElement("div");
+      row.className = "matchup-row";
+
+      var sel1 = document.createElement("select");
+      sel1.innerHTML = teamOptionsHtml(m.team1Id);
+      sel1.addEventListener("change", function () { m.team1Id = sel1.value; });
+
+      var vs = document.createElement("div");
+      vs.className = "vs-label";
+      vs.textContent = "VS";
+
+      var sel2 = document.createElement("select");
+      sel2.innerHTML = teamOptionsHtml(m.team2Id);
+      sel2.addEventListener("change", function () { m.team2Id = sel2.value; });
+
+      var label = document.createElement("input");
+      label.className = "label-input";
+      label.value = m.label;
+      label.placeholder = "Note/station (optional, doesn't affect output)";
+      label.addEventListener("input", function () { m.label = label.value; });
+
+      var rm = document.createElement("button");
+      rm.className = "icon-btn";
+      rm.textContent = "✕";
+      rm.title = "Remove matchup";
+      rm.addEventListener("click", function () {
+        currentRound.matchups = currentRound.matchups.filter(function (x) { return x.id !== m.id; });
+        renderGenerate(true);
+      });
+
+      row.appendChild(sel1);
+      row.appendChild(vs);
+      row.appendChild(sel2);
+      row.appendChild(label);
+      row.appendChild(rm);
+      block.appendChild(row);
+
+      var casterRow = document.createElement("div");
+      casterRow.className = "caster-chip-row";
+      if (!state.casters.length) {
+        var emptyHint = document.createElement("span");
+        emptyHint.className = "caster-chip-empty";
+        emptyHint.textContent = "No casters/observers entered yet — add some on the \"Casters / Observers\" tab";
+        casterRow.appendChild(emptyHint);
+      } else {
+        var chipLabel = document.createElement("span");
+        chipLabel.className = "caster-chip-label";
+        chipLabel.textContent = "Casters";
+        casterRow.appendChild(chipLabel);
+        state.casters.forEach(function (caster) {
+          var chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "caster-chip" + (m.casterIds.indexOf(caster.id) !== -1 ? " active" : "");
+          chip.textContent = caster.name || "(unnamed)";
+          chip.addEventListener("click", function () {
+            var pos = m.casterIds.indexOf(caster.id);
+            if (pos === -1) m.casterIds.push(caster.id); else m.casterIds.splice(pos, 1);
+            chip.classList.toggle("active");
+          });
+          casterRow.appendChild(chip);
+        });
+      }
+      block.appendChild(casterRow);
+
+      matchupList.appendChild(block);
+    });
+
+    if (!keepResults) {
+      resultsGrid.innerHTML = "";
+      resultsTitle.style.display = "none";
+    }
+
+    updateGlossaryPreview();
+  }
+
+  document.getElementById("addMatchupBtn").addEventListener("click", function () {
+    currentRound.matchups.push({
+      id: uid(), team1Id: state.teams[0] ? state.teams[0].id : "",
+      team2Id: state.teams[1] ? state.teams[1].id : "",
+      label: "",
+      casterIds: allCasterIds()
+    });
+    renderGenerate(true);
+  });
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function sanitizeFilename(s) {
+    return String(s).trim().replace(/[^a-z0-9]+/gi, "_").replace(/^_+|_+$/g, "") || "team";
+  }
+
+  function buildPlayersObject(team) {
+    var obj = {};
+    team.players.forEach(function (p) {
+      if (p.steamid && p.steamid.trim()) obj[p.steamid.trim()] = p.name.trim() || "Player";
+    });
+    return obj;
+  }
+
+  var lastGeneratedFiles = [];
+
+  function generateRound() {
+    resultsGrid.innerHTML = "";
+    lastGeneratedFiles = [];
+    var prefix = state.settings.hostnamePrefix || "MATCH";
+    var roundLabel = (currentRound.key || "bo3").toUpperCase();
+
+    if (!currentRound.matchups.length) {
+      resultsGrid.innerHTML = '<div class="empty-hint">Add at least one matchup above, then click generate.</div>';
+      resultsTitle.style.display = "flex";
+      resultsTitle.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+
+    currentRound.matchups.forEach(function (m, i) {
+      var t1 = state.teams.filter(function (t) { return t.id === m.team1Id; })[0];
+      var t2 = state.teams.filter(function (t) { return t.id === m.team2Id; })[0];
+      var card = document.createElement("div");
+      card.className = "result-card";
+
+      var problems = [];
+      if (!t1 || !t2) problems.push("Missing team");
+      else if (t1.id === t2.id) problems.push("Same team on both sides");
+      if (t1 && !Object.keys(buildPlayersObject(t1)).length) problems.push(t1.name + " has no player SteamIDs");
+      if (t2 && !Object.keys(buildPlayersObject(t2)).length) problems.push(t2.name + " has no player SteamIDs");
+
+      var titleText = (t1 ? t1.name : "?") + " vs " + (t2 ? t2.name : "?");
+
+      var assignedCasters = (m.casterIds || []).map(function (cid) {
+        return state.casters.filter(function (c) { return c.id === cid; })[0];
+      }).filter(Boolean);
+
+      var head = document.createElement("div");
+      head.className = "result-head";
+      var headText = document.createElement("div");
+      headText.className = "result-head-text";
+      var titleEl = document.createElement("div");
+      titleEl.className = "result-title";
+      titleEl.textContent = titleText;
+      headText.appendChild(titleEl);
+      if (assignedCasters.length) {
+        var castersEl = document.createElement("div");
+        castersEl.className = "result-casters";
+        castersEl.textContent = "🎙 " + assignedCasters.map(function (c) { return c.name || "(unnamed)"; }).join(", ");
+        headText.appendChild(castersEl);
+      }
+      var badge = document.createElement("div");
+      badge.className = "badge " + (problems.length ? "warn" : "ok");
+      badge.textContent = problems.length ? problems[0] : "Ready";
+      head.appendChild(headText);
+      head.appendChild(badge);
+      card.appendChild(head);
+
+      var filename = "match_" + roundLabel.toLowerCase() + "_m" + (i + 1) + "_" +
+        sanitizeFilename(t1 ? t1.name : "team1") + "_vs_" + sanitizeFilename(t2 ? t2.name : "team2") + ".json";
+
+      var fnameEl = document.createElement("div");
+      fnameEl.className = "result-filename";
+      fnameEl.textContent = filename;
+      card.appendChild(fnameEl);
+
+      var matchObj = {
+        team1: { name: t1 ? t1.name : "Team 1", players: t1 ? buildPlayersObject(t1) : {} },
+        team2: { name: t2 ? t2.name : "Team 2", players: t2 ? buildPlayersObject(t2) : {} },
+        num_maps: currentRound.numMaps,
+        skip_veto: !!state.settings.skipVeto,
+        maplist: state.settings.maplist,
+        clinch_series: !!state.settings.clinchSeries,
+        players_per_team: state.settings.playersPerTeam
+      };
+
+      var casterObj = {};
+      assignedCasters.forEach(function (c) {
+        if (c.steamid && c.steamid.trim()) casterObj[c.steamid.trim()] = c.name.trim() || "Caster";
+      });
+      if (Object.keys(casterObj).length) {
+        matchObj.spectators = { players: casterObj };
+      }
+
+      var teamVsTeam = (t1 ? t1.name : "Team 1") + " vs " + (t2 ? t2.name : "Team 2");
+      matchObj.cvars = { hostname: prefix + " | " + teamVsTeam };
+      if (state.settings.matchStartMessage) {
+        matchObj.cvars.matchzy_match_start_message = state.settings.matchStartMessage;
+      }
+
+      var jsonText = JSON.stringify(matchObj, null, 2);
+      lastGeneratedFiles.push({ name: filename, content: jsonText });
+
+      var pre = document.createElement("pre");
+      pre.className = "result-json";
+      pre.textContent = jsonText;
+      card.appendChild(pre);
+
+      var actions = document.createElement("div");
+      actions.className = "result-actions";
+
+      var copyBtn = document.createElement("button");
+      copyBtn.textContent = "Copy JSON";
+      copyBtn.addEventListener("click", function () {
+        copyText(jsonText, copyBtn);
+      });
+
+      var dlBtn = document.createElement("button");
+      dlBtn.textContent = "Download file";
+      dlBtn.addEventListener("click", function () {
+        downloadText(filename, jsonText);
+      });
+
+      actions.appendChild(copyBtn);
+      actions.appendChild(dlBtn);
+      card.appendChild(actions);
+
+      resultsGrid.appendChild(card);
+    });
+
+    resultsTitle.style.display = "flex";
+    resultsTitle.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  document.getElementById("generateBtn").addEventListener("click", generateRound);
+
+  document.getElementById("zipAllBtn").addEventListener("click", function (evt) {
+    if (!lastGeneratedFiles.length) return;
+    var btn = evt.currentTarget;
+    var original = btn.textContent;
+    var zipBlob = buildZip(lastGeneratedFiles);
+    var d = new Date();
+    var stamp = d.getFullYear() + "" + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0") +
+      "_" + String(d.getHours()).padStart(2, "0") + String(d.getMinutes()).padStart(2, "0");
+    downloadBlob("match_" + (currentRound.key || "round") + "_configs_" + stamp + ".zip", zipBlob);
+    btn.textContent = "Downloaded ✓";
+    setTimeout(function () { btn.textContent = original; }, 1600);
+  });
+
+  function copyText(text, btn) {
+    function done(ok) {
+      var original = btn.textContent;
+      btn.textContent = ok ? "Copied ✓" : "Copy failed";
+      btn.classList.toggle("copied", ok);
+      setTimeout(function () { btn.textContent = original; btn.classList.remove("copied"); }, 1400);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { fallbackCopy(); });
+    } else {
+      fallbackCopy();
+    }
+    function fallbackCopy() {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus(); ta.select();
+        var ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        done(ok);
+      } catch (e) { done(false); }
+    }
+  }
+
+  function downloadText(filename, text) {
+    downloadBlob(filename, new Blob([text], { type: "application/json" }));
+  }
+
+  function downloadBlob(filename, blob) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  /* ---------- Minimal zero-dependency ZIP writer (stored/no compression) ---------- */
+  var crc32Table = null;
+  function crc32(bytes) {
+    if (!crc32Table) {
+      crc32Table = [];
+      for (var n = 0; n < 256; n++) {
+        var c = n;
+        for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        crc32Table[n] = c >>> 0;
+      }
+    }
+    var crc = 0xFFFFFFFF;
+    for (var i = 0; i < bytes.length; i++) {
+      crc = (crc >>> 8) ^ crc32Table[(crc ^ bytes[i]) & 0xFF];
+    }
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function dosDateTime() {
+    var d = new Date();
+    var time = ((d.getHours() & 0x1F) << 11) | ((d.getMinutes() & 0x3F) << 5) | ((Math.floor(d.getSeconds() / 2)) & 0x1F);
+    var date = (((d.getFullYear() - 1980) & 0x7F) << 9) | (((d.getMonth() + 1) & 0xF) << 5) | (d.getDate() & 0x1F);
+    return { time: time, date: date };
+  }
+
+  function buildZip(files) {
+    var encoder = new TextEncoder();
+    var dt = dosDateTime();
+    var localParts = [];
+    var centralParts = [];
+    var offset = 0;
+
+    files.forEach(function (f) {
+      var nameBytes = encoder.encode(f.name);
+      var dataBytes = encoder.encode(f.content);
+      var crc = crc32(dataBytes);
+      var size = dataBytes.length;
+
+      var lh = new DataView(new ArrayBuffer(30));
+      lh.setUint32(0, 0x04034b50, true);
+      lh.setUint16(4, 20, true);
+      lh.setUint16(6, 0, true);
+      lh.setUint16(8, 0, true);
+      lh.setUint16(10, dt.time, true);
+      lh.setUint16(12, dt.date, true);
+      lh.setUint32(14, crc, true);
+      lh.setUint32(18, size, true);
+      lh.setUint32(22, size, true);
+      lh.setUint16(26, nameBytes.length, true);
+      lh.setUint16(28, 0, true);
+      localParts.push(new Uint8Array(lh.buffer), nameBytes, dataBytes);
+
+      var ch = new DataView(new ArrayBuffer(46));
+      ch.setUint32(0, 0x02014b50, true);
+      ch.setUint16(4, 20, true);
+      ch.setUint16(6, 20, true);
+      ch.setUint16(8, 0, true);
+      ch.setUint16(10, 0, true);
+      ch.setUint16(12, dt.time, true);
+      ch.setUint16(14, dt.date, true);
+      ch.setUint32(16, crc, true);
+      ch.setUint32(20, size, true);
+      ch.setUint32(24, size, true);
+      ch.setUint16(28, nameBytes.length, true);
+      ch.setUint16(30, 0, true);
+      ch.setUint16(32, 0, true);
+      ch.setUint16(34, 0, true);
+      ch.setUint16(36, 0, true);
+      ch.setUint32(38, 0, true);
+      ch.setUint32(42, offset, true);
+      centralParts.push(new Uint8Array(ch.buffer), nameBytes);
+
+      offset += 30 + nameBytes.length + size;
+    });
+
+    var centralSize = 0;
+    centralParts.forEach(function (p) { centralSize += p.length; });
+
+    var end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true);
+    end.setUint16(4, 0, true);
+    end.setUint16(6, 0, true);
+    end.setUint16(8, files.length, true);
+    end.setUint16(10, files.length, true);
+    end.setUint32(12, centralSize, true);
+    end.setUint32(16, offset, true);
+    end.setUint16(20, 0, true);
+
+    var allParts = localParts.concat(centralParts, [new Uint8Array(end.buffer)]);
+    return new Blob(allParts, { type: "application/zip" });
+  }
+
+  /* ---------- Export / Import backup ---------- */
+  var toolbarStatus = document.getElementById("toolbarStatus");
+
+  function showStatus(msg) {
+    toolbarStatus.textContent = msg;
+    setTimeout(function () { toolbarStatus.textContent = ""; }, 3000);
+  }
+
+  document.getElementById("exportBtn").addEventListener("click", function () {
+    var backup = { teams: state.teams, casters: state.casters, rounds: state.rounds, settings: state.settings, exportedAt: new Date().toISOString() };
+    var d = new Date();
+    var stamp = d.getFullYear() + "" + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0") +
+      "_" + String(d.getHours()).padStart(2, "0") + String(d.getMinutes()).padStart(2, "0");
+    downloadText("matchzy_backup_" + stamp + ".json", JSON.stringify(backup, null, 2));
+    showStatus("Exported ✓");
+  });
+
+  document.getElementById("importBtn").addEventListener("click", function () {
+    document.getElementById("importFile").click();
+  });
+
+  document.getElementById("importFile").addEventListener("change", function (e) {
+    var file = e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var parsed = JSON.parse(reader.result);
+        if (!parsed.teams || !Array.isArray(parsed.teams)) throw new Error("invalid");
+        state.teams = parsed.teams;
+        state.casters = parsed.casters || [];
+        state.rounds = (parsed.rounds && parsed.rounds.length) ? parsed.rounds : [{ id: uid(), matches: [] }];
+        state.settings = Object.assign(defaultState().settings, parsed.settings || {});
+        saveState();
+        renderRoster();
+        renderCasters();
+        renderSettings();
+        currentStandingsRoundIdx = 0;
+        renderStandingsTab();
+        currentRound.matchups = [];
+        renderGenerate(false);
+        showStatus("Imported ✓");
+      } catch (err) {
+        showStatus("Import failed: invalid file format");
+      }
+      e.target.value = "";
+    };
+    reader.readAsText(file);
+  });
+
+  /* ---------- init ---------- */
+  renderRoster();
+  renderCasters();
+  renderSettings();
+  renderStandingsTab();
+  renderGenerate(false);
+})();
+</script>
