@@ -1,2 +1,2 @@
 # DJHebei-s-Matchzy-config-generator
-Simple html tool to generate Matchzy config files
+Browser-based MatchZy config generator for CS2 tournaments — rosters, Swiss standings, rematch-safe pairing suggestions. Single HTML file, no install, works offline.
